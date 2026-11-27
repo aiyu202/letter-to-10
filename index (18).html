@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>寫給10歲的你｜喊話活動</title>
+<meta name="description" content="寫一段話給10歲的自己，或10歲時的好朋友、家人。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#fbf6ec; --ink:#2f2a24; --muted:#7a6f62; --line:#e6dccb;
+    --red:#e2574c; --yellow:#f3c14b; --blue:#4a8fd6; --green:#5bb381; --pink:#f29bb5;
+    --card-shadow:0 2px 0 rgba(47,42,36,.08), 0 8px 24px rgba(47,42,36,.08);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    font-family:"Noto Sans TC",system-ui,sans-serif; color:var(--ink); background:var(--paper);
+    background-image:radial-gradient(rgba(47,42,36,.05) 1px, transparent 1px);
+    background-size:22px 22px; line-height:1.7;
+  }
+  a{color:inherit}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+
+  /* Hero */
+  header{padding:64px 0 40px;text-align:center;position:relative;overflow:hidden}
+  .badge{display:inline-block;background:var(--yellow);padding:4px 14px;border-radius:999px;font-weight:700;font-size:14px;transform:rotate(-2deg);border:2px solid var(--ink)}
+  h1{font-family:"Noto Serif TC",serif;font-weight:900;font-size:clamp(36px,7vw,64px);line-height:1.2;margin:18px 0 12px;letter-spacing:.02em}
+  h1 .ten{color:var(--red);position:relative;display:inline-block}
+  h1 .ten::after{content:"";position:absolute;left:-4px;right:-4px;bottom:4px;height:12px;background:var(--yellow);z-index:-1;border-radius:6px;opacity:.7}
+  .lead{max-width:560px;margin:0 auto;color:var(--muted);font-size:17px}
+  .doodle{position:absolute;font-size:34px;opacity:.85;user-select:none}
+  .d1{top:40px;left:6%;transform:rotate(-14deg)} .d2{top:90px;right:8%;transform:rotate(12deg)}
+  .d3{bottom:10px;left:14%;transform:rotate(8deg)} .d4{bottom:30px;right:16%;transform:rotate(-10deg)}
+  .cta{margin-top:26px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .btn{font:inherit;font-weight:700;border:2px solid var(--ink);border-radius:12px;padding:12px 22px;cursor:pointer;background:#fff;color:var(--ink);text-decoration:none;box-shadow:3px 3px 0 var(--ink);transition:transform .1s, box-shadow .1s}
+  .btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+  .btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+  .btn.primary{background:var(--red);color:#fff}
+  .btn[disabled]{opacity:.6;cursor:wait}
+
+  /* How */
+  .how{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:8px 0 48px}
+  .how div{background:#fff;border:2px solid var(--ink);border-radius:14px;padding:16px 18px}
+  .how b{display:block;font-size:16px;margin-bottom:2px}
+  .how span{color:var(--muted);font-size:14px}
+  .how i{font-style:normal;font-size:24px}
+
+  section h2{font-family:"Noto Serif TC",serif;font-size:28px;margin:0 0 6px}
+  section .sub{color:var(--muted);margin:0 0 20px}
+
+  /* Form */
+  .letter{background:#fff;border:2px solid var(--ink);border-radius:18px;padding:28px;box-shadow:6px 6px 0 var(--ink);position:relative;
+    background-image:repeating-linear-gradient(#fff 0 35px, var(--line) 35px 36px);}
+  .letter::before{content:"";position:absolute;top:0;bottom:0;left:56px;width:2px;background:rgba(226,87,76,.35)}
+  .letter > *{position:relative}
+  .field{margin-bottom:18px}
+  .field > label, .field > .lbl{display:block;font-weight:700;margin-bottom:6px}
+  .field small{color:var(--muted);font-weight:400}
+  input[type=text], input[type=email], textarea{
+    width:100%;font:inherit;font-size:16px;padding:10px 12px;border:2px solid var(--ink);border-radius:10px;background:#fffdf8;color:var(--ink)}
+  textarea{min-height:180px;resize:vertical;line-height:1.8}
+  input:focus, textarea:focus{outline:3px solid var(--yellow);outline-offset:1px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .chips{display:flex;gap:10px;flex-wrap:wrap}
+  .chips input{position:absolute;opacity:0;pointer-events:none}
+  .chips label{border:2px solid var(--ink);border-radius:999px;padding:6px 16px;cursor:pointer;background:#fff;font-weight:500}
+  .chips input:checked + label{background:var(--blue);color:#fff}
+  .chips input:focus-visible + label{outline:3px solid var(--yellow)}
+  .count{text-align:right;font-size:13px;color:var(--muted)}
+  .check{display:flex;gap:10px;align-items:flex-start;margin:10px 0;font-size:15px}
+  .check input{margin-top:6px;width:18px;height:18px;accent-color:var(--red);flex-shrink:0}
+  .hint{background:#fff6dc;border:1.5px dashed #c9a23a;border-radius:10px;padding:10px 14px;font-size:14px;color:#6b5420}
+  .err{color:var(--red);font-weight:700;font-size:14px;min-height:1.4em;margin:6px 0}
+  .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+  .submit-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:8px}
+
+  .thanks{display:none;text-align:center;padding:30px 10px}
+  .thanks .big{font-size:56px}
+  .thanks h3{font-family:"Noto Serif TC",serif;font-size:26px;margin:8px 0}
+
+  /* Wall */
+  #wall{margin:64px 0 40px}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+  .tabs button{font:inherit;border:2px solid var(--ink);background:#fff;border-radius:999px;padding:4px 14px;cursor:pointer}
+  .tabs button.on{background:var(--ink);color:#fff}
+  .grid{columns:3 280px;column-gap:18px}
+  .grid{padding-top:10px}
+  .note{display:inline-block;width:100%;break-inside:avoid;margin:0 0 18px;padding:18px 18px 14px;border-radius:6px;box-shadow:var(--card-shadow);position:relative;border:1.5px solid rgba(47,42,36,.15)}
+  .note::before{content:"";position:absolute;top:-9px;left:50%;width:70px;height:18px;margin-left:-35px;background:rgba(255,255,255,.6);border:1px solid rgba(47,42,36,.08);transform:rotate(-3deg)}
+  .note .to{font-family:"Noto Serif TC",serif;font-weight:900;font-size:18px;margin-bottom:6px}
+  .note .msg{white-space:pre-wrap;word-break:break-word;font-size:15.5px}
+  .note .meta{display:flex;justify-content:space-between;margin-top:12px;font-size:13px;color:rgba(47,42,36,.65)}
+  .note .tag{font-size:12px;border:1px solid rgba(47,42,36,.3);padding:0 8px;border-radius:999px}
+  .c0{background:#fff4c2;transform:rotate(-.8deg)} .c1{background:#ffe0e6;transform:rotate(.6deg)}
+  .c2{background:#dff0ff;transform:rotate(-.4deg)} .c3{background:#e2f5e9;transform:rotate(.9deg)}
+  .c4{background:#fff;transform:rotate(-.6deg)}
+  .empty{text-align:center;color:var(--muted);padding:40px;border:2px dashed var(--line);border-radius:14px}
+  .more{text-align:center;margin-top:10px}
+
+  footer{text-align:center;color:var(--muted);font-size:13px;padding:40px 0 50px}
+  .demo-flag{position:fixed;bottom:12px;left:12px;background:var(--ink);color:#fff;font-size:12px;padding:4px 10px;border-radius:6px;z-index:9}
+
+  @media (max-width:720px){
+    .how{grid-template-columns:1fr}
+    .row{grid-template-columns:1fr}
+    .letter{padding:20px 16px;box-shadow:4px 4px 0 var(--ink)}
+    .letter::before{left:10px}
+    .doodle{display:none}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <span class="doodle d1">✏️</span><span class="doodle d2">🎈</span>
+  <span class="doodle d3">⭐</span><span class="doodle d4">🖍️</span>
+  <div class="wrap">
+    <span class="badge" id="orgBadge">喊話活動</span>
+    <h1>寫給 <span class="ten">10歲</span> 的你</h1>
+    <p class="lead">如果能對10歲的自己說一句話，你會說什麼？<br>也可以寫給10歲時陪在身邊的好朋友、家人。</p>
+    <div class="cta">
+      <a class="btn primary" href="#write">✍️ 我要喊話</a>
+      <a class="btn" href="#wall">📖 看大家寫了什麼</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="how">
+    <div><i>✍️</i><b>1. 寫下想說的話</b><span>給10歲的自己，或10歲時的好朋友、家人</span></div>
+    <div><i>📮</i><b>2. 有信箱？我們幫你寄</b><span>留下對方的Email，我們會把信寄給他</span></div>
+    <div><i>📌</i><b>3. 沒信箱也沒關係</b><span>貼在留言牆上，可匿名、可用只有對方懂的稱呼</span></div>
+  </div>
+
+  <section id="write">
+    <h2>✍️ 我要喊話</h2>
+    <p class="sub">打開這張信紙，寫給那個10歲的人。</p>
+
+    <div class="letter">
+      <form id="form" novalidate>
+        <div class="field">
+          <span class="lbl">寫給誰？</span>
+          <div class="chips">
+            <input type="radio" name="type" id="t1" value="自己" checked><label for="t1">🧒 10歲的自己</label>
+            <input type="radio" name="type" id="t2" value="好朋友"><label for="t2">🤝 10歲時的好朋友</label>
+            <input type="radio" name="type" id="t3" value="家人"><label for="t3">🏠 10歲時的家人</label>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="to">對他的稱呼 <small>（只有你們懂的也可以）</small></label>
+            <input type="text" id="to" maxlength="30" placeholder="例：10歲的小胖、阿嬤、隔壁班的阿哲" required>
+          </div>
+          <div class="field">
+            <label for="from">你的署名 <small>（留空 = 匿名）</small></label>
+            <input type="text" id="from" maxlength="30" placeholder="例：20年後的你、你的老同學">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="msg">想說的話</label>
+          <textarea id="msg" maxlength="1000" placeholder="嘿，10歲的你……" required></textarea>
+          <div class="count"><span id="cnt">0</span> / 1000</div>
+        </div>
+
+        <div class="field">
+          <label for="email">對方的Email <small>（選填，填了我們會幫你寄給他）</small></label>
+          <input type="email" id="email" maxlength="120" placeholder="寫給自己就填自己的信箱 📬" autocomplete="off">
+        </div>
+
+        <label class="check"><input type="checkbox" id="pub" checked> <span>也貼到公開留言牆（會顯示稱呼、內容與署名，<b>不會</b>顯示信箱）</span></label>
+        <label class="check" id="consentRow" style="display:none"><input type="checkbox" id="consent"> <span>我確認對方知道並同意我提供他的Email，僅用於寄送這封信</span></label>
+
+        <div class="hint">💡 所有留言會先經過工作人員確認，才會寄出或出現在留言牆上，請放心寫。</div>
+
+        <div class="hp" aria-hidden="true"><label>請勿填寫<input type="text" id="website" tabindex="-1" autocomplete="off"></label></div>
+
+        <div class="err" id="err" role="alert"></div>
+        <div class="submit-row">
+          <button class="btn primary" type="submit" id="sendBtn">📮 送出喊話</button>
+        </div>
+      </form>
+
+      <div class="thanks" id="thanks">
+        <div class="big">💌</div>
+        <h3>收到你的喊話了！</h3>
+        <p id="thanksText">確認後就會寄出／貼上留言牆。</p>
+        <button class="btn" type="button" id="againBtn">再寫一封</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="wall">
+    <h2>📌 喊話牆</h2>
+    <p class="sub">那些想對10歲的人說的話。</p>
+    <div class="tabs" id="tabs">
+      <button class="on" data-f="">全部</button>
+      <button data-f="自己">給自己</button>
+      <button data-f="好朋友">給好朋友</button>
+      <button data-f="家人">給家人</button>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="more"><button class="btn" id="moreBtn" style="display:none">看更多</button></div>
+  </section>
+</main>
+
+<footer id="footer">寫給10歲的你 · 喊話活動</footer>
+
+<script>
+/* ========= 設定 ========= */
+// 部署 Apps Script 網頁應用程式後，把網址貼在這裡。留空 = 展示模式（不會真的送出）
+const API_URL = "https://script.google.com/macros/s/AKfycbxBfwrWPqv_vx4F2FjyW80nFWmYCpxnRfwvdELN_oMfTU9iliPHl76q4Xhx_f-XJYvm/exec";
+const ORG_NAME = "20號快樂";   // 主辦單位名稱，會顯示在頁首與頁尾
+/* ======================= */
+
+const $ = s => document.querySelector(s);
+const DEMO = !API_URL;
+const PAGE = 18;
+let all = [], filter = "", shown = PAGE;
+
+$("#orgBadge").textContent = ORG_NAME + "｜喊話活動";
+$("#footer").textContent = `© ${new Date().getFullYear()} ${ORG_NAME} · 寫給10歲的你`;
+if (DEMO) { const d = document.createElement("div"); d.className = "demo-flag"; d.textContent = "展示模式：尚未設定 API_URL"; document.body.appendChild(d); }
+
+// 字數
+$("#msg").addEventListener("input", e => $("#cnt").textContent = e.target.value.length);
+// 有填信箱才顯示同意勾選
+$("#email").addEventListener("input", e => $("#consentRow").style.display = e.target.value.trim() ? "flex" : "none");
+
+$("#form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const err = $("#err"); err.textContent = "";
+  const data = {
+    type: document.querySelector('input[name=type]:checked').value,
+    to: $("#to").value.trim(),
+    from: $("#from").value.trim(),
+    msg: $("#msg").value.trim(),
+    email: $("#email").value.trim(),
+    pub: $("#pub").checked,
+    website: $("#website").value   // honeypot
+  };
+  if (!data.to) return err.textContent = "請填寫對他的稱呼";
+  if (data.msg.length < 2) return err.textContent = "請寫下想說的話";
+  if (data.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) return err.textContent = "Email 格式好像不太對";
+  if (data.email && !$("#consent").checked) return err.textContent = "請勾選確認對方同意提供 Email";
+  if (!data.email && !data.pub) return err.textContent = "沒有填 Email 的話，請勾選貼到留言牆，不然這封信就送不出去囉";
+
+  const btn = $("#sendBtn"); btn.disabled = true; btn.textContent = "寄送中…";
+  try {
+    if (DEMO) { await new Promise(r => setTimeout(r, 600)); }
+    else {
+      const res = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(data) });
+      const j = await res.json();
+      if (!j.ok) throw new Error(j.error || "送出失敗");
+    }
+    const parts = [];
+    if (data.email) parts.push("寄給對方");
+    if (data.pub) parts.push("貼上留言牆");
+    $("#thanksText").textContent = `工作人員確認後，就會${parts.join("、並")}。`;
+    $("#form").style.display = "none"; $("#thanks").style.display = "block";
+  } catch (ex) {
+    err.textContent = "送出失敗，請稍後再試（" + ex.message + "）";
+  } finally { btn.disabled = false; btn.textContent = "📮 送出喊話"; }
+});
+
+$("#againBtn").addEventListener("click", () => {
+  $("#form").reset(); $("#cnt").textContent = 0; $("#consentRow").style.display = "none";
+  $("#thanks").style.display = "none"; $("#form").style.display = "block";
+  $("#write").scrollIntoView({ behavior: "smooth" });
+});
+
+// 留言牆
+$("#tabs").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", x === b));
+  filter = b.dataset.f; shown = PAGE; render();
+});
+$("#moreBtn").addEventListener("click", () => { shown += PAGE; render(); });
+
+function render() {
+  const grid = $("#grid"); grid.innerHTML = "";
+  const list = all.filter(m => !filter || m.type === filter);
+  if (!list.length) {
+    const d = document.createElement("div"); d.className = "empty";
+    d.textContent = all.length ? "這個分類還沒有留言" : "還沒有留言，來當第一個喊話的人吧！";
+    grid.appendChild(d); $("#moreBtn").style.display = "none"; return;
+  }
+  const label = { "自己": "給自己", "好朋友": "給好朋友", "家人": "給家人" };
+  list.slice(0, shown).forEach((m, i) => {
+    const n = document.createElement("article"); n.className = "note c" + (hash(m.id || String(i)) % 5);
+    const to = document.createElement("div"); to.className = "to"; to.textContent = "給 " + m.to + "：";
+    const msg = document.createElement("div"); msg.className = "msg"; msg.textContent = m.msg;
+    const meta = document.createElement("div"); meta.className = "meta";
+    const who = document.createElement("span"); who.textContent = "— " + (m.from || "匿名");
+    const tag = document.createElement("span"); tag.className = "tag"; tag.textContent = label[m.type] || m.type;
+    meta.append(who, tag); n.append(to, msg, meta); grid.appendChild(n);
+  });
+  $("#moreBtn").style.display = list.length > shown ? "inline-block" : "none";
+}
+function hash(s) { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; }
+
+async function loadWall() {
+  if (DEMO) {
+    all = [
+      { id: "a", type: "自己", to: "10歲的小胖", msg: "那次被選去當班長，你緊張到一整晚睡不著。\n後來你做得很好喔，以後也會。", from: "30歲的你" },
+      { id: "b", type: "好朋友", to: "一起偷養蝌蚪的阿哲", msg: "蝌蚪最後是你媽發現的對吧😂 謝謝你那年夏天陪我。", from: "" },
+      { id: "c", type: "家人", to: "阿嬤", msg: "妳每天放學煮的地瓜湯，我到現在還在找一樣的味道。", from: "妳的乖孫" },
+      { id: "d", type: "自己", to: "怕黑的那個小女生", msg: "不用急著長大，也不用假裝不害怕。", from: "" }
+    ];
+    return render();
+  }
+  $("#grid").innerHTML = '<div class="empty">留言牆載入中…</div>';
+  try {
+    const res = await fetch(API_URL + "?action=list");
+    const j = await res.json();
+    all = j.items || [];
+  } catch (e) { all = []; }
+  render();
+}
+loadWall();
+</script>
+</body>
+</html>
