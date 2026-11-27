@@ -119,7 +119,7 @@
   <div class="wrap">
     <span class="badge" id="orgBadge">喊話活動</span>
     <h1>寫給 <span class="ten">10歲</span> 的你</h1>
-    <p class="lead">如果能對10歲的自己說一句話，你會說什麼？<br>也可以寫給10歲時陪在身邊的好朋友、家人。</p>
+    <p class="lead">如果能對10歲的自己說一句話，你會說什麼？<br>也可以寫給10歲時陪在身邊的好朋友、家人、寵物，<br>或是那時還不認識你的另一半。</p>
     <div class="cta">
       <a class="btn primary" href="#write">✍️ 我要喊話</a>
       <a class="btn" href="#wall">📖 看大家寫了什麼</a>
@@ -129,7 +129,7 @@
 
 <main class="wrap">
   <div class="how">
-    <div><i>✍️</i><b>1. 寫下想說的話</b><span>給10歲的自己，或10歲時的好朋友、家人</span></div>
+    <div><i>✍️</i><b>1. 寫下想說的話</b><span>給10歲的自己、好朋友、家人、另一半、寵物……都可以</span></div>
     <div><i>📮</i><b>2. 有信箱？我們幫你寄</b><span>留下對方的Email，我們會把信寄給他</span></div>
     <div><i>📌</i><b>3. 沒信箱也沒關係</b><span>貼在留言牆上，可匿名、可用只有對方懂的稱呼</span></div>
   </div>
@@ -146,7 +146,11 @@
             <input type="radio" name="type" id="t1" value="自己" checked><label for="t1">🧒 10歲的自己</label>
             <input type="radio" name="type" id="t2" value="好朋友"><label for="t2">🤝 10歲時的好朋友</label>
             <input type="radio" name="type" id="t3" value="家人"><label for="t3">🏠 10歲時的家人</label>
+            <input type="radio" name="type" id="t4" value="另一半"><label for="t4">💑 10歲的另一半</label>
+            <input type="radio" name="type" id="t5" value="寵物"><label for="t5">🐾 10歲時的寵物</label>
+            <input type="radio" name="type" id="t6" value="其他"><label for="t6">✨ 其他</label>
           </div>
+          <input type="text" id="typeOther" maxlength="10" placeholder="寫給誰？例：老師、偶像、玩偶" style="display:none;margin-top:10px;max-width:320px">
         </div>
 
         <div class="row">
@@ -201,6 +205,9 @@
       <button data-f="自己">給自己</button>
       <button data-f="好朋友">給好朋友</button>
       <button data-f="家人">給家人</button>
+      <button data-f="另一半">給另一半</button>
+      <button data-f="寵物">給寵物</button>
+      <button data-f="其他">其他</button>
     </div>
     <div class="grid" id="grid"></div>
     <div class="more"><button class="btn" id="moreBtn" style="display:none">看更多</button></div>
@@ -225,6 +232,14 @@ $("#orgBadge").textContent = ORG_NAME + "｜喊話活動";
 $("#footer").textContent = `© ${new Date().getFullYear()} ${ORG_NAME} · 寫給10歲的你`;
 if (DEMO) { const d = document.createElement("div"); d.className = "demo-flag"; d.textContent = "展示模式：尚未設定 API_URL"; document.body.appendChild(d); }
 
+// 寫給誰：切換時更新提示，選「其他」才顯示輸入框
+const TO_PH = { "自己": "例：10歲的小胖、怕黑的那個小女生", "好朋友": "例：隔壁班的阿哲、一起偷養蝌蚪的你", "家人": "例：阿嬤、老爸、愛哭的弟弟",
+  "另一半": "例：還不認識我的你、10歲的寶貝", "寵物": "例：小黑、咪咪、那隻金魚", "其他": "例：王老師、我的熊熊玩偶" };
+document.querySelectorAll('input[name=type]').forEach(r => r.addEventListener("change", () => {
+  $("#to").placeholder = TO_PH[r.value];
+  $("#typeOther").style.display = r.value === "其他" ? "block" : "none";
+}));
+
 // 字數
 $("#msg").addEventListener("input", e => $("#cnt").textContent = e.target.value.length);
 // 有填信箱才顯示同意勾選
@@ -239,9 +254,11 @@ $("#form").addEventListener("submit", async e => {
     from: $("#from").value.trim(),
     msg: $("#msg").value.trim(),
     email: $("#email").value.trim(),
+    typeOther: $("#typeOther").value.trim(),
     pub: $("#pub").checked,
     website: $("#website").value   // honeypot
   };
+  if (data.type === "其他" && !data.typeOther) return err.textContent = "請填寫你要寫給誰（例：老師）";
   if (!data.to) return err.textContent = "請填寫對他的稱呼";
   if (data.msg.length < 2) return err.textContent = "請寫下想說的話";
   if (data.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) return err.textContent = "Email 格式好像不太對";
@@ -267,7 +284,7 @@ $("#form").addEventListener("submit", async e => {
 });
 
 $("#againBtn").addEventListener("click", () => {
-  $("#form").reset(); $("#cnt").textContent = 0; $("#consentRow").style.display = "none";
+  $("#form").reset(); $("#cnt").textContent = 0; $("#typeOther").style.display = "none"; $("#to").placeholder = TO_PH["自己"]; $("#consentRow").style.display = "none";
   $("#thanks").style.display = "none"; $("#form").style.display = "block";
   $("#write").scrollIntoView({ behavior: "smooth" });
 });
@@ -288,14 +305,14 @@ function render() {
     d.textContent = all.length ? "這個分類還沒有留言" : "還沒有留言，來當第一個喊話的人吧！";
     grid.appendChild(d); $("#moreBtn").style.display = "none"; return;
   }
-  const label = { "自己": "給自己", "好朋友": "給好朋友", "家人": "給家人" };
+  const label = { "自己": "給自己", "好朋友": "給好朋友", "家人": "給家人", "另一半": "給另一半", "寵物": "給寵物" };
   list.slice(0, shown).forEach((m, i) => {
     const n = document.createElement("article"); n.className = "note c" + (hash(m.id || String(i)) % 5);
     const to = document.createElement("div"); to.className = "to"; to.textContent = "給 " + m.to + "：";
     const msg = document.createElement("div"); msg.className = "msg"; msg.textContent = m.msg;
     const meta = document.createElement("div"); meta.className = "meta";
     const who = document.createElement("span"); who.textContent = "— " + (m.from || "匿名");
-    const tag = document.createElement("span"); tag.className = "tag"; tag.textContent = label[m.type] || m.type;
+    const tag = document.createElement("span"); tag.className = "tag"; tag.textContent = label[m.type] || ("給" + (m.other || "其他"));
     meta.append(who, tag); n.append(to, msg, meta); grid.appendChild(n);
   });
   $("#moreBtn").style.display = list.length > shown ? "inline-block" : "none";
@@ -308,6 +325,9 @@ async function loadWall() {
       { id: "a", type: "自己", to: "10歲的小胖", msg: "那次被選去當班長，你緊張到一整晚睡不著。\n後來你做得很好喔，以後也會。", from: "30歲的你" },
       { id: "b", type: "好朋友", to: "一起偷養蝌蚪的阿哲", msg: "蝌蚪最後是你媽發現的對吧😂 謝謝你那年夏天陪我。", from: "" },
       { id: "c", type: "家人", to: "阿嬤", msg: "妳每天放學煮的地瓜湯，我到現在還在找一樣的味道。", from: "妳的乖孫" },
+      { id: "e", type: "寵物", to: "小黑", msg: "你每天在巷口等我放學，那是我最期待的五分鐘。", from: "你的小主人" },
+      { id: "f", type: "另一半", to: "還不認識我的你", msg: "現在的你應該還在玩躲避球吧。\n慢慢長大沒關係，20年後我會在那裡等你。", from: "" },
+      { id: "g", type: "其他", other: "老師", to: "王老師", msg: "謝謝妳那天沒有拆穿我忘了寫作業的謊。", from: "三年二班的某人" },
       { id: "d", type: "自己", to: "怕黑的那個小女生", msg: "不用急著長大，也不用假裝不害怕。", from: "" }
     ];
     return render();
