@@ -78,6 +78,9 @@
 
   .thanks{display:none;text-align:center;padding:30px 10px}
   .thanks .big{font-size:56px}
+  #preview{display:block;width:min(320px,80%);margin:10px auto;border-radius:10px;box-shadow:var(--card-shadow);border:1.5px solid var(--line)}
+  .note .dl{border:none;background:none;cursor:pointer;font:inherit;font-size:13px;color:rgba(47,42,36,.65);padding:0 4px;text-decoration:underline}
+  .note .dl:hover{color:var(--red)}
   .thanks h3{font-family:"Noto Serif TC",serif;font-size:26px;margin:8px 0}
 
   /* Wall */
@@ -192,7 +195,13 @@
         <div class="big">💌</div>
         <h3>收到你的喊話了！</h3>
         <p id="thanksText">確認後就會寄出／貼上留言牆。</p>
-        <button class="btn" type="button" id="againBtn">再寫一封</button>
+        <img id="preview" alt="喊話圖片預覽">
+        <p class="sub" style="margin:6px 0 14px">下載圖片，自己傳給對方，或分享到20號快樂的貼文底下 💬</p>
+        <div class="cta" style="margin-top:0">
+          <button class="btn primary" type="button" id="dlBtn">📥 下載圖片</button>
+          <button class="btn" type="button" id="shareBtn" style="display:none">📤 分享</button>
+          <button class="btn" type="button" id="againBtn">再寫一封</button>
+        </div>
       </div>
     </div>
   </section>
@@ -276,7 +285,9 @@ $("#form").addEventListener("submit", async e => {
     const parts = [];
     if (data.email) parts.push("寄給對方");
     if (data.pub) parts.push("貼上留言牆");
-    $("#thanksText").textContent = `工作人員確認後，就會${parts.join("、並")}。`;
+    $("#thanksText").textContent = `工作人員確認後，就會${parts.join("、並")}。現在就可以先下載圖片 👇`;
+    lastMsg = data;
+    await showPreview(data);
     $("#form").style.display = "none"; $("#thanks").style.display = "block";
   } catch (ex) {
     err.textContent = "送出失敗，請稍後再試（" + ex.message + "）";
@@ -313,10 +324,123 @@ function render() {
     const meta = document.createElement("div"); meta.className = "meta";
     const who = document.createElement("span"); who.textContent = "— " + (m.from || "匿名");
     const tag = document.createElement("span"); tag.className = "tag"; tag.textContent = label[m.type] || ("給" + (m.other || "其他"));
-    meta.append(who, tag); n.append(to, msg, meta); grid.appendChild(n);
+    const right = document.createElement("span");
+    const dl = document.createElement("button"); dl.className = "dl"; dl.type = "button"; dl.textContent = "⬇ 圖片"; dl.title = "下載成圖片";
+    dl.addEventListener("click", async () => saveImage(await makeImage(m), m));
+    right.append(dl, tag); meta.append(who, right); n.append(to, msg, meta); grid.appendChild(n);
   });
   $("#moreBtn").style.display = list.length > shown ? "inline-block" : "none";
 }
+/* ===== 產生圖片（1080×1350，IG直式） ===== */
+let lastMsg = null, lastBlob = null;
+const CARD_BG = { "自己": "#dff0ff", "好朋友": "#e2f5e9", "家人": "#fff4c2", "另一半": "#ffe0e6", "寵物": "#fbe7d3", "其他": "#ffffff" };
+
+function wrapLines(ctx, text, maxW) {
+  const out = [];
+  for (const para of String(text).split("\n")) {
+    let line = "";
+    for (const ch of Array.from(para)) {
+      if (ctx.measureText(line + ch).width > maxW && line) {
+        // 標點不放行首
+        if (/[，。！？、；：」』）…~!?,.)]/.test(ch)) { out.push(line + ch); line = ""; continue; }
+        out.push(line); line = ch;
+      } else line += ch;
+    }
+    out.push(line);
+  }
+  return out;
+}
+
+async function makeImage(m) {
+  try { await Promise.all([document.fonts.load('900 60px "Noto Serif TC"'), document.fonts.load('400 40px "Noto Sans TC"')]); } catch (e) {}
+  const W = 1080, PAD = 90, CARD_X = 70, CARD_W = W - 140, TEXT_W = CARD_W - PAD * 2;
+  const c = document.createElement("canvas"); const ctx = c.getContext("2d");
+
+  // 自動調整字級：內容多就縮小，太多就把圖拉長
+  let size = 44, lines;
+  ctx.font = `400 ${size}px "Noto Sans TC", sans-serif`;
+  for (; size >= 28; size -= 2) {
+    ctx.font = `400 ${size}px "Noto Sans TC", sans-serif`;
+    lines = wrapLines(ctx, m.msg, TEXT_W);
+    if (lines.length * size * 1.75 <= 720) break;
+  }
+  if (size < 28) { size = 28; ctx.font = `400 28px "Noto Sans TC", sans-serif`; lines = wrapLines(ctx, m.msg, TEXT_W); }
+  const LH = size * 1.75;
+  ctx.font = `900 58px "Noto Serif TC", serif`;
+  const toLines = wrapLines(ctx, "給 " + m.to + "：", TEXT_W);
+  const bodyH = toLines.length * 80 + 30 + lines.length * LH + 110;
+  const cardH = Math.max(bodyH + 180, 900);
+  const H = Math.max(1350, 260 + cardH + 190);
+  c.width = W; c.height = H;
+
+  // 背景：米色 + 點點
+  ctx.fillStyle = "#fbf6ec"; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = "rgba(47,42,36,.06)";
+  for (let y = 12; y < H; y += 30) for (let x = 12; x < W; x += 30) { ctx.beginPath(); ctx.arc(x, y, 2, 0, 7); ctx.fill(); }
+
+  // 頁首
+  ctx.textAlign = "center"; ctx.fillStyle = "#2f2a24";
+  ctx.font = `900 64px "Noto Serif TC", serif`;
+  ctx.fillText("寫給 10歲 的你", W / 2, 150);
+  ctx.font = `500 30px "Noto Sans TC", sans-serif`; ctx.fillStyle = "#7a6f62";
+  ctx.fillText("20號快樂｜喊話活動", W / 2, 205);
+
+  // 卡片（陰影 + 黑框）
+  const CY = 260;
+  const rr = (x, y, w, h, r) => { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); };
+  ctx.fillStyle = "#2f2a24"; rr(CARD_X + 12, CY + 12, CARD_W, cardH, 28); ctx.fill();
+  ctx.fillStyle = CARD_BG[m.type] || "#fff"; rr(CARD_X, CY, CARD_W, cardH, 28); ctx.fill();
+  ctx.lineWidth = 4; ctx.strokeStyle = "#2f2a24"; ctx.stroke();
+  // 紙膠帶
+  ctx.save(); ctx.translate(W / 2, CY); ctx.rotate(-0.04);
+  ctx.fillStyle = "rgba(243,193,75,.85)"; ctx.fillRect(-90, -22, 180, 44); ctx.restore();
+
+  // 內容
+  ctx.textAlign = "left"; let y = CY + 140;
+  ctx.fillStyle = "#2f2a24"; ctx.font = `900 58px "Noto Serif TC", serif`;
+  for (const l of toLines) { ctx.fillText(l, CARD_X + PAD, y); y += 80; }
+  y += 30 - 80 + LH;
+  ctx.font = `400 ${size}px "Noto Sans TC", sans-serif`;
+  for (const l of lines) { ctx.fillText(l, CARD_X + PAD, y); y += LH; }
+
+  // 署名
+  ctx.textAlign = "right"; ctx.fillStyle = "#5c5247"; ctx.font = `500 36px "Noto Sans TC", sans-serif`;
+  ctx.fillText("— " + (m.from || "匿名"), CARD_X + CARD_W - PAD, CY + cardH - 70);
+
+  // 頁尾
+  ctx.textAlign = "center"; ctx.fillStyle = "#7a6f62"; ctx.font = `400 28px "Noto Sans TC", sans-serif`;
+  ctx.fillText("你也想對10歲的誰說些什麼嗎？", W / 2, H - 95);
+  ctx.fillStyle = "#e2574c"; ctx.font = `700 28px "Noto Sans TC", sans-serif`;
+  ctx.fillText(location.host ? location.host + location.pathname : "20號快樂", W / 2, H - 52);
+  return c;
+}
+
+const toBlob = c => new Promise(r => c.toBlob(r, "image/png"));
+const fileName = m => `寫給10歲的${(m.to || "你").replace(/[\\/:*?"<>|]/g, "")}.png`;
+
+async function saveImage(canvas, m) {
+  const blob = await toBlob(canvas);
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a"); a.href = url; a.download = fileName(m);
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+
+async function showPreview(m) {
+  const c = await makeImage(m);
+  lastBlob = await toBlob(c);
+  $("#preview").src = URL.createObjectURL(lastBlob);
+  const f = new File([lastBlob], fileName(m), { type: "image/png" });
+  $("#shareBtn").style.display = navigator.canShare && navigator.canShare({ files: [f] }) ? "inline-block" : "none";
+}
+
+$("#dlBtn").addEventListener("click", async () => lastMsg && saveImage(await makeImage(lastMsg), lastMsg));
+$("#shareBtn").addEventListener("click", async () => {
+  if (!lastBlob) return;
+  const f = new File([lastBlob], fileName(lastMsg), { type: "image/png" });
+  try { await navigator.share({ files: [f], text: "我寫了一封信給10歲的" + lastMsg.to + " 💌" }); } catch (e) {}
+});
+
 function hash(s) { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; }
 
 async function loadWall() {
